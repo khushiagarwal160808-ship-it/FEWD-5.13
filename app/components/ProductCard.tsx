@@ -9,9 +9,9 @@ export default function ProductCard({ product }: { product: Product }) {
         <Image
           src={product.image}
           alt={product.name}
-          width={600}
-          height={450}
-          sizes="(max-width: 560px) 100vw, 230px"
+          width={300}
+          height={200}
+          sizes="(max-width: 500px) 100vw, 50px"
           className="card-img"
         />
       </div>
