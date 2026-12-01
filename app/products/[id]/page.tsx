@@ -1,80 +1,45 @@
-import { getProduct, products } from "../../data/products";
-import { notFound } from "next/navigation";
-import Link from "next/link";
+// app/products/[id]/page.tsx
+import dynamic from "next/dynamic";
+import type { Metadata } from "next";
+import { getProduct } from "../../data/products";
+
+const Reviews = dynamic(() => import("./Reviews"), {
+  loading: () => <p>Loading reviews...</p>,
+});
 
 type ProductPageProps = {
-  params: Promise<{
-    id: string;
-  }>;
+  params: { id: string };
 };
 
-export function generateStaticParams() {
-  return products.map((product) => ({
-    id: product.id,
-  }));
-}
-
-export default async function ProductDetails({
-  params,
-}: ProductPageProps) {
-
-  const { id } = await params;
-
-  const product = getProduct(id);
+export function generateMetadata({ params }: ProductPageProps): Metadata {
+  const product = getProduct(params.id);
 
   if (!product) {
-    notFound();
+    return {
+      title: "Product not found | ShipYard",
+      description: "The requested product could not be found in ShipYard.",
+    };
+  }
+
+  return {
+    title: `${product.name} | ShipYard`,
+    description: product.tagline,
+  };
+}
+
+export default function ProductDetailPage({ params }: ProductPageProps) {
+  const product = getProduct(params.id);
+
+  if (!product) {
+    return <main>Product not found.</main>;
   }
 
   return (
-    <main className="detail-container">
-
-      <Link href="/" className="back-link">
-        ← Back to Products
-      </Link>
-
-      <div className="detail-card">
-
-        <div className="detail-image-container">
-          <img
-            src={product.image}
-            alt={product.name}
-            className="detail-image"
-          />
-        </div>
-
-        <div className="detail-info">
-
-          <p className="product-category">
-            {product.category}
-          </p>
-
-          <h1>{product.name}</h1>
-
-          <p className="detail-rating">
-            ⭐ {product.rating} / 5
-          </p>
-
-          <h2 className="detail-price">
-            ₹{product.price.toLocaleString("en-IN")}
-          </h2>
-
-          <p className="detail-description">
-            {product.description}
-          </p>
-
-          <p className={product.inStock ? "stock available" : "stock unavailable"}>
-            {product.inStock ? "Available in Stock" : "Currently Out of Stock"}
-          </p>
-
-          <Link href="/" className="continue-button">
-            Continue Shopping
-          </Link>
-
-        </div>
-
-      </div>
-
+    <main>
+      <h1>{product.name}</h1>
+      <p>{product.tagline}</p>
+      <p>${product.price}</p>
+      <Reviews productName={product.name} />
     </main>
   );
 }
